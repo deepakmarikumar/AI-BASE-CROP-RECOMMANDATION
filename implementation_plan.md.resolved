@@ -1,0 +1,24 @@
+# Implementation Plan: Regional Language Support
+
+## Goal Description
+Enhance the Smart AgriAI application with multi-language support so farmers across India can use the app in their native regional languages (e.g., Hindi, Tamil, Telugu, Marathi, Gujarati, etc.).
+
+We will implement this by integrating the **Google Translate Web Element** script, which provides an instant, universal translation of the entire DOM structure without the overhead of manually managing hundreds of translation strings.
+
+## Proposed Changes
+
+### 1. [index.html](file:///d:/ai%20project/index.html)
+- **[MODIFY]** Add a container `<div>` with `id="google_translate_element"` to the header navigation area (next to the tabs).
+- **[MODIFY]** Append the Google Translate initialization script and the external library script tag right before the closing `</body>` tag.
+
+### 2. [styles.css](file:///d:/ai%20project/styles.css)
+- **[MODIFY]** Add specific CSS overrides to hide the default (and often intrusive) Google Translate top banner.
+- **[MODIFY]** Style the translate dropdown to blend seamlessly with the app's existing dark green theme (customizing the `.goog-te-combo` select element).
+- **[MODIFY]** Disable the translation hover tooltips (`.goog-text-highlight`) which can interfere with the app's clean UI.
+
+## Verification Plan
+
+### Manual Verification
+1.  **UI & Navigation:** Open [index.html](file:///d:/ai%20project/index.html). Verify that a language dropdown appears in the header.
+2.  **Translation Test:** Select a regional language (e.g., Hindi). Verify that the entire page text translates automatically.
+3.  **UI Consistency:** Ensure the dropdown matches the dark theme and that the Google top banner does not push the page layout down or appear broken.

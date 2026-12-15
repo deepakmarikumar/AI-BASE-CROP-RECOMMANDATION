@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart AgriAI – Intelligent Farming Assistant</title>
+  <meta name="description"
+    content="AI-powered soil analysis, crop recommendation, and smart water system for modern farmers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🌱</span>
+        <span class="logo-text">Smart<span class="accent">AgriAI</span></span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="analyze" id="nav-analyze">Soil Analysis</button>
+        <button class="nav-btn" data-tab="water" id="nav-water">Water System</button>
+        <button class="nav-btn" data-tab="doctor" id="nav-doctor">Plant Doctor</button>
+        <button class="nav-btn" data-tab="mapping" id="nav-mapping">Land Mapping</button>
+        <button class="nav-btn" data-tab="trees" id="nav-trees">🍎 Fruit Trees</button>
+        <button class="nav-btn" data-tab="dashboard" id="nav-dashboard">Dashboard</button>
+      </nav>
+      <div class="header-status">
+        <div id="google_translate_element" class="language-dropdown"></div>
+        <span class="status-dot"></span>
+        <span class="status-label">AI Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-orb orb1"></div>
+      <div class="hero-orb orb2"></div>
+      <div class="hero-orb orb3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">🤖 AI-Powered Agriculture</div>
+      <h1 class="hero-title">Grow Smarter,<br /><span class="gradient-text">Not Harder</span></h1>
+      <p class="hero-subtitle">Input your soil data and let our AI recommend the perfect seeds, then track and automate
+        your irrigation with precision daily monitoring.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-val">95%</span>
+          <span class="stat-lbl">Accuracy</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-val">200+</span>
+          <span class="stat-lbl">Crop Types</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-val">Smart</span>
+          <span class="stat-lbl">Water AI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- ======= TAB: SOIL ANALYSIS ======= -->
+    <div class="tab-content active" id="tab-analyze">
+      <div class="section-header">
+        <h2>🧪 Soil Analysis & Crop Recommendation</h2>
+        <p>Enter your soil parameters to receive AI-curated crop recommendations</p>
+      </div>
+
+      <div class="analysis-layout">
+        <!-- INPUT CARD -->
+        <div class="card input-card">
+          <h3 class="card-title"><span class="card-icon">📊</span> Soil Parameters</h3>
+
+          <form id="soilForm">
+            <!-- Location -->
+            <div class="form-group">
+              <label for="location">📍 Location / Region</label>
+              <div class="location-row">
+                <input type="text" id="location" placeholder="e.g. Punjab, India" required />
+                <button type="button" class="btn-detect" id="detectLocationBtn" title="Auto-detect my location">
+                  <span id="detectIcon">📍</span>
+                  <span id="detectLabel">Detect</span>
+                </button>
+              </div>
+              <div id="locationStatus" class="location-status" style="display:none"></div>
+              <!-- Weather Report Widget -->
+              <div id="weatherReportWidget" class="weather-widget" style="display:none;">
+                <div class="weather-header">
+                  <span class="weather-icon">⛅</span>
+                  <div class="weather-main">
+                    <div id="weatherTemp" class="weather-temp">--°C</div>
+                    <div id="weatherDesc" class="weather-desc">Current Weather Data</div>
+                  </div>
+                </div>
+                <div class="weather-details">
+                  <div class="weather-detail-item" title="Relative Humidity">
+                    <span class="wd-icon">💧</span>
+                    <span class="wd-val" id="weatherHumid">--%</span>
+                    <span class="wd-lbl">Humidity</span>
+                  </div>
+                  <div class="weather-detail-item" title="Rainfall">
+                    <span class="wd-icon">🌧️</span>
+                    <span class="wd-val" id="weatherRain">-- mm</span>
+                    <span class="wd-lbl">Rain</span>
+                  </div>
+                  <div class="weather-detail-item" title="Wind Speed">
+                    <span class="wd-icon">🌬️</span>
+                    <span class="wd-val" id="weatherWind">-- km/h</span>
+                    <span class="wd-lbl">Wind</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Soil Type -->
+            <div class="form-group">
+              <label for="soilType">🌏 Soil Type</label>
+              <select id="soilType" required>
+                <option value="">Select soil type…</option>
+                <option value="clay">Clay Soil</option>
+                <option value="sandy">Sandy Soil</option>
+                <option value="loamy">Loamy Soil</option>
+                <option value="silty">Silty Soil</option>
+                <option value="peaty">Peaty Soil</option>
+                <option value="chalky">Chalky Soil</option>
+                <option value="saline">Saline Soil</option>
+                <option value="alluvial">Alluvial Soil</option>
+                <option value="black">Black (Regur) Soil</option>
+                <option value="red">Red & Laterite Soil</option>
+              </select>
+            </div>
+
+            <!-- NPK -->
+            <div class="form-group">
+              <label>🧫 NPK Levels (mg/kg)</label>
+              <div class="npk-row">
+                <div class="npk-field">
+                  <span class="npk-label N">N</span>
+                  <input type="number" id="nitrogen" placeholder="0–300" min="0" max="300" required />
+                </div>
+                <div class="npk-field">
+                  <span class="npk-label P">P</span>
+                  <input type="number" id="phosphorus" placeholder="0–150" min="0" max="150" required />
+                </div>
+                <div class="npk-field">
+                  <span class="npk-label K">K</span>
+                  <input type="number" id="potassium" placeholder="0–300" min="0" max="300" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- pH -->
+            <div class="form-group">
+              <label for="ph">⚗️ Soil pH Level <span id="phDisplay" class="range-val">7.0</span></label>
+              <input type="range" id="ph" min="0" max="14" step="0.1" value="7.0" class="range-slider" />
+              <div class="range-labels">
+                <span>0 (Acidic)</span><span>7 (Neutral)</span><span>14 (Alkaline)</span>
+              </div>
+            </div>
+
+            <!-- Temperature -->
+            <div class="form-group">
+              <label for="temperature">🌡️ Temperature (°C) <span id="tempDisplay" class="range-val">25°C</span></label>
+              <input type="range" id="temperature" min="-10" max="50" step="0.5" value="25" class="range-slider" />
+              <div class="range-labels">
+                <span>-10°C</span><span>20°C</span><span>50°C</span>
+              </div>
+            </div>
+
+            <!-- Humidity -->
+            <div class="form-group">
+              <label for="humidity">💧 Humidity (%) <span id="humidityDisplay" class="range-val">60%</span></label>
+              <input type="range" id="humidity" min="0" max="100" step="1" value="60" class="range-slider" />
+              <div class="range-labels">
+                <span>0%</span><span>50%</span><span>100%</span>
+              </div>
+            </div>
+
+            <!-- Crop Category -->
+            <div class="form-group">
+              <label for="cropCategory">🌾 What do you want to grow?</label>
+              <select id="cropCategory" required>
+                <option value="">Select crop category…</option>
+                <option value="fruit">🍎 Fruit</option>
+                <option value="vegetable">🥦 Vegetable</option>
+                <option value="grain">🌾 Grain</option>
+                <option value="multigrain">🌿 Multigrain</option>
+                <option value="medicinal">🌱 Medicinal</option>
+              </select>
+            </div>
+
+            <!-- Seed Selection Preference -->
+            <div class="form-group">
+              <label>🌱 Seed Selection</label>
+              <div class="radio-group" style="display:flex;gap:1.5rem;margin-top:0.3rem;margin-bottom:0.8rem">
+                <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+                  <input type="radio" name="seedPreference" value="ai" checked
+                    onchange="document.getElementById('preferredCrop').style.display='none'; document.getElementById('preferredCrop').value='';">
+                  <span>Let AI Recommend</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+                  <input type="radio" name="seedPreference" value="own"
+                    onchange="document.getElementById('preferredCrop').style.display='block';">
+                  <span>I have my own seed</span>
+                </label>
+              </div>
+              <select id="preferredCrop" style="display:none; margin-top:0.5rem">
+                <option value="" disabled selected>Select your seed...</option>
+              </select>
+            </div>
+
+            <!-- Land Area -->
+            <div class="form-group">
+              <label for="landArea">📐 Total Land Size (Hectares)</label>
+              <input type="number" id="landArea" placeholder="e.g. 0.5" min="0.1" step="0.1" value="1.0" required />
+            </div>
+
+            <button type="submit" class="btn-primary" id="analyzeBtn">
+              <span class="btn-icon">🤖</span>
+              <span>Analyze & Recommend Crops</span>
+              <span class="btn-shimmer"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div class="card result-card" id="resultCard">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-icon">🌾</div>
+            <p>Fill in soil parameters and click <strong>Analyze</strong> to get AI crop recommendations</p>
+          </div>
+
+          <div class="result-content" id="resultContent" style="display:none;">
+            <div class="ai-badge">
+              <span class="ai-pulse"></span>
+              <span>AI Analysis Complete</span>
+            </div>
+
+            <div class="soil-summary" id="soilSummary"></div>
+
+            <h3 style="margin:1.5rem 0 1rem; color:var(--text-primary)">🌱 Recommended Crops</h3>
+            <div class="crops-grid" id="cropsGrid"></div>
+
+            <!-- FRUIT SEED PICKER (shown only when Fruit category selected) -->
+            <div id="fruitSeedPicker" style="display:none; margin-top:1.5rem;">
+              <div class="fruit-picker-header">
+                <span class="fruit-picker-icon">🌳</span>
+                <div>
+                  <h3 style="margin:0;font-size:1rem;font-weight:700;color:var(--text-primary)">Select Your Fruit Tree
+                    Seed</h3>
+                  <p style="margin:0;font-size:0.8rem;color:var(--text-muted)">AI has recommended these fruit trees for
+                    your soil. Pick the one you want to plant.</p>
+                </div>
+              </div>
+              <div class="fruit-seed-grid" id="fruitSeedGrid"></div>
+              <!-- Confirmation banner -->
+              <div id="fruitSeedConfirm" class="fruit-seed-confirm" style="display:none;">
+                <span class="fruit-confirm-icon" id="fruitConfirmIcon">🥭</span>
+                <div>
+                  <div id="fruitConfirmName" style="font-weight:700;font-size:1rem;"></div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);">Seed selected ✅ — Added to your Fruit Tree
+                    Registry</div>
+                </div>
+                <button class="btn-ghost" id="fruitGoToRegistryBtn"
+                  style="margin-left:auto;white-space:nowrap;font-size:0.78rem;">Go to Registry →</button>
+              </div>
+            </div>
+
+            <div class="fertilizer-box" id="fertilizerBox"></div>
+            <div class="water-hint-box" id="waterHintBox"></div>
+
+            <button class="btn-secondary" id="setupWaterBtn">
+              <span>💧 Set Up Smart Water System</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROWTH CHART SECTION (shown after analysis) -->
+      <div id="growthSection" style="display:none; margin-top:1.5rem;">
+        <div class="card growth-card">
+          <div class="growth-header">
+            <div>
+              <h3 class="card-title" style="margin-bottom:0.3rem"><span class="card-icon">📈</span> Crop Growth Tracker
+              </h3>
+              <p style="font-size:0.85rem;color:var(--text-muted)" id="growthCropLabel">Select a crop to see its full
+                growth lifecycle</p>
+            </div>
+            <div class="growth-date-row">
+              <label for="sowingDate" style="font-size:0.8rem;color:var(--text-secondary)">🗓️ Sowing Date</label>
+              <input type="date" id="sowingDate" class="date-input" />
+            </div>
+          </div>
+
+          <!-- Stage Timeline -->
+          <div class="stage-timeline" id="stageTimeline"></div>
+
+          <!-- Today's Progress bar -->
+          <div class="growth-progress-wrap" id="growthProgressWrap" style="display:none">
+            <div class="growth-progress-info">
+              <span id="progressLabel">Day 0 of 0</span>
+              <span id="progressPct" class="range-val">0%</span>
+            </div>
+            <div class="growth-progress-track">
+              <div class="growth-progress-fill" id="growthProgressFill"></div>
+            </div>
+            <div class="growth-current-stage" id="growthCurrentStage"></div>
+          </div>
+
+          <!-- Canvas Chart -->
+          <div class="growth-chart-wrap">
+            <canvas id="growthCanvas" class="growth-canvas"></canvas>
+          </div>
+
+          <!-- Care Tips per Stage -->
+          <div class="care-tips" id="careTips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: WATER SYSTEM ======= -->
+    <div class="tab-content" id="tab-water">
+      <div class="section-header">
+        <h2>💧 Smart Water System</h2>
+        <p>Daily water level tracking with AI-powered irrigation recommendations</p>
+      </div>
+
+      <div class="water-layout">
+        <!-- Water Config Card -->
+        <div class="card">
+          <h3 class="card-title"><span class="card-icon">⚙️</span> Water System Setup</h3>
+          <form id="waterForm">
+            <div class="form-group">
+              <label for="w-crop">🌿 Selected Crop</label>
+              <input type="text" id="w-crop" placeholder="e.g. Wheat, Rice, Tomato" />
+            </div>
+            <div class="form-group">
+              <label for="w-area">📐 Land Area (hectares)</label>
+              <input type="number" id="w-area" placeholder="e.g. 5.5" min="5" step="0.1" value="5" />
+            </div>
+            <div class="form-group">
+              <label for="w-season">🗓️ Growing Season</label>
+              <select id="w-season">
+                <option value="kharif">Kharif (Jun–Oct)</option>
+                <option value="rabi">Rabi (Oct–Mar)</option>
+                <option value="zaid">Zaid (Mar–Jun)</option>
+                <option value="year-round">Year Round</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="w-stage">🌱 Growth Stage</label>
+              <select id="w-stage">
+                <option value="germination">Germination</option>
+                <option value="seedling">Seedling</option>
+                <option value="vegetative">Vegetative</option>
+                <option value="flowering">Flowering</option>
+                <option value="fruiting">Fruiting / Grain Filling</option>
+                <option value="maturation">Maturation / Harvest</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="w-temp">🌡️ Today's Temperature (°C)</label>
+              <input type="number" id="w-temp" placeholder="e.g. 30" value="28" />
+            </div>
+            <div class="form-group">
+              <label for="w-humid">💧 Today's Humidity (%)</label>
+              <input type="number" id="w-humid" placeholder="e.g. 65" value="60" />
+            </div>
+            <div class="form-group">
+              <label for="w-rain">🌧️ Rainfall Today (mm)</label>
+              <input type="number" id="w-rain" placeholder="0" value="0" min="0" />
+            </div>
+            <button type="submit" class="btn-primary">
+              <span class="btn-icon">⚡</span>
+              <span>Calculate Water Needs</span>
+              <span class="btn-shimmer"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Water Dashboard -->
+        <div class="card water-result-card">
+          <h3 class="card-title"><span class="card-icon">📊</span> Today's Water Report</h3>
+          <div id="waterReport">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">💧</div>
+              <p>Configure your crop and conditions, then click <strong>Calculate</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Water Log -->
+      <div class="card log-card">
+        <div class="log-header">
+          <h3 class="card-title"><span class="card-icon">📅</span> Daily Water Log</h3>
+          <button class="btn-ghost" id="clearLogBtn">🗑️ Clear Log</button>
+        </div>
+        <div id="waterLog" class="water-log">
+          <div class="log-empty">No logs yet. Calculate water needs to start tracking.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: PLANT DOCTOR (DISEASE DETECTION) ======= -->
+    <div class="tab-content" id="tab-doctor">
+      <div class="section-header">
+        <h2>🔬 Plant Doctor — Disease Detection</h2>
+        <p>Use your camera to scan a plant leaf for instant AI disease diagnosis</p>
+      </div>
+
+      <div class="doctor-layout">
+        <!-- Scanner Card -->
+        <div class="card scanner-card">
+          <h3 class="card-title"><span class="card-icon">📷</span> Leaf Scanner</h3>
+
+          <div class="scanner-viewport" id="scannerViewport">
+            <!-- Hidden original video feed -->
+            <video id="cameraVideo" autoplay playsinline></video>
+            <!-- Canvas to hold frozen frame when captured -->
+            <canvas id="cameraCanvas" style="display:none;"></canvas>
+
+            <div class="scanner-overlay" id="scannerOverlay">
+              <div class="scanner-frame"></div>
+              <div class="scanner-laser"></div>
+            </div>
+
+            <div class="scanner-prompt" id="scannerPrompt">
+              <div class="camera-icon">📸</div>
+              <p>Click "Start Camera" to scan a leaf</p>
+            </div>
+
+            <div class="scanner-loading" id="scannerLoading" style="display:none">
+              <div class="ai-pulse" style="width:24px;height:24px;margin:0 auto 10px;"></div>
+              <p>AI analyzing image…</p>
+            </div>
+          </div>
+
+          <div class="scanner-controls">
+            <button class="btn-secondary" id="camStartBtn">Start Camera</button>
+            <button class="btn-primary" id="camCaptureBtn" disabled>
+              <span class="btn-icon">🔍</span> Scan Leaf
+              <span class="btn-shimmer"></span>
+            </button>
+            <button class="btn-ghost" id="camStopBtn" style="display:none">Stop Camera</button>
+          </div>
+          <div id="camStatus" class="location-status" style="margin-top:10px;text-align:center;display:none"></div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card doctor-result-card" id="doctorResultCard">
+          <h3 class="card-title"><span class="card-icon">📋</span> Diagnostic Report</h3>
+
+          <div class="result-placeholder" id="doctorPlaceholder">
+            <div class="placeholder-icon">🌿</div>
+            <p>Scan a plant to receive your AI diagnostic report</p>
+          </div>
+
+          <div id="doctorReport" style="display:none">
+            <div class="diagnostic-header">
+              <h4 id="diagDiseaseName">Healthy Plant</h4>
+              <div class="diag-confidence" id="diagConfidence">95% Match</div>
+            </div>
+
+            <div class="diag-section">
+              <div class="diag-lbl">Detected On</div>
+              <div id="diagCrop" class="diag-val">Unknown</div>
+            </div>
+
+            <div class="diag-section">
+              <div class="diag-lbl">Typical Symptoms</div>
+              <p id="diagSymptoms" style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.3rem">None</p>
+            </div>
+
+            <div class="treatment-box organic-box">
+              <h5 style="color:var(--accent-green);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem">
+                <span>🌱</span> Organic Remedies
+              </h5>
+              <div id="diagOrganic" style="font-size:0.82rem;color:var(--text-secondary)">No treatment needed.</div>
+            </div>
+
+            <div class="treatment-box chemical-box">
+              <h5 style="color:var(--accent-amber);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem">
+                <span>🧪</span> Chemical Control
+              </h5>
+              <div id="diagChemical" style="font-size:0.82rem;color:var(--text-secondary)">No action required.</div>
+            </div>
+
+            <button class="btn-secondary" id="resetScannerBtn" style="margin-top:1.5rem">Scan Another Plant</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: LAND MAPPING ======= -->
+    <div class="tab-content" id="tab-mapping">
+      <div class="section-header">
+        <h2>🗺️ Land Mapping</h2>
+        <p>Enter the coordinates (Latitude & Longitude) of your land's 6 boundary points to visualize it on the map.</p>
+      </div>
+
+      <div class="analysis-layout">
+        <!-- Input Card -->
+        <div class="card input-card">
+          <h3 class="card-title"><span class="card-icon">📍</span> Boundary Coordinates</h3>
+          <form id="mappingForm">
+            <div class="mapping-points-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <!-- Point 1 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 1</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat1" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng1" placeholder="Lng" required />
+                </div>
+              </div>
+              <!-- Point 2 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 2</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat2" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng2" placeholder="Lng" required />
+                </div>
+              </div>
+              <!-- Point 3 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 3</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat3" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng3" placeholder="Lng" required />
+                </div>
+              </div>
+              <!-- Point 4 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 4</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat4" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng4" placeholder="Lng" required />
+                </div>
+              </div>
+              <!-- Point 5 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 5</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat5" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng5" placeholder="Lng" required />
+                </div>
+              </div>
+              <!-- Point 6 -->
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Point 6</label>
+                <div style="display:flex; gap:0.5rem">
+                  <input type="number" step="any" id="lat6" placeholder="Lat" required />
+                  <input type="number" step="any" id="lng6" placeholder="Lng" required />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-ghost" id="demoMappingBtn" style="margin-top: 1rem; width: 100%;">
+              Fill Demo Coordinates
+            </button>
+
+            <button type="submit" class="btn-primary" id="mapPointsBtn" style="margin-top: 1rem;">
+              <span class="btn-icon">🗺️</span>
+              <span>Show on Map</span>
+              <span class="btn-shimmer"></span>
+            </button>
+          </form>
+
+          <!-- Division Controls (shown after polygon is drawn) -->
+          <div class="division-controls" id="divisionControls" style="display:none;">
+            <div class="division-header">
+              <span class="card-icon">🔲</span>
+              <span>Divide for Data Collection</span>
+            </div>
+            <div class="division-body">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label for="zoneCount">Number of Zones</label>
+                <select id="zoneCount" class="division-select">
+                  <option value="2">2 Zones (1×2)</option>
+                  <option value="4" selected>4 Zones (2×2)</option>
+                  <option value="6">6 Zones (2×3)</option>
+                  <option value="9">9 Zones (3×3)</option>
+                  <option value="12">12 Zones (3×4)</option>
+                  <option value="16">16 Zones (4×4)</option>
+                </select>
+              </div>
+              <div id="divisionInfo" class="division-info" style="display:none;">
+                <span id="divInfoText">4 zones · ~0 m² each</span>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <button type="button" class="btn-primary" id="divideAreaBtn" style="flex:1;min-width:130px;">
+                  <span class="btn-icon">🔲</span>
+                  <span>Divide Area</span>
+                  <span class="btn-shimmer"></span>
+                </button>
+                <button type="button" class="btn-ghost" id="clearDivisionsBtn" style="flex:1;min-width:100px;">🗑️
+                  Clear</button>
+              </div>
+              <button type="button" class="btn-secondary" id="exportCSVBtn"
+                style="margin-top:0.6rem;width:100%;display:none;">
+                📥 Export Sample Points (CSV)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Card -->
+        <div class="card map-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+          <div style="padding: 1.8rem 1.8rem 1rem; display: flex; align-items: center; justify-content: space-between;">
+            <h3 class="card-title" style="margin-bottom: 0;"><span class="card-icon">🌍</span> Map View</h3>
+            <span id="mappedAreaDisplay" style="display:none;font-weight:600;color:var(--accent-lime);font-size:0.9rem;"></span>
+          </div>
+          <div id="landMap"
+            style="flex: 1; min-height: 400px; width: 100%; background: var(--bg-input); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+            Map will be displayed here
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: FRUIT TREE TRACKER ======= -->
+    <div class="tab-content" id="tab-trees">
+      <div class="section-header">
+        <h2>🍎 Fruit Tree Tracker</h2>
+        <p>Register individual trees/plants, log care actions, and generate per-tree health reports</p>
+      </div>
+
+      <div class="tree-layout">
+        <!-- Add Tree Form -->
+        <div class="card input-card">
+          <h3 class="card-title"><span class="card-icon">🌱</span> Register New Tree</h3>
+          <form id="addTreeForm">
+            <div class="form-group">
+              <label for="treeName">🏷️ Tree Name / ID</label>
+              <input type="text" id="treeName" placeholder="e.g. Mango #1 or Tree-A3" required />
+            </div>
+            <div class="form-group">
+              <label for="treeSpecies">🌳 Species / Crop</label>
+              <select id="treeSpecies" required>
+                <option value="">Select species…</option>
+                <option value="Mango (Aam)|🥭">🥭 Mango</option>
+                <option value="Banana (Kela)|🍌">🍌 Banana</option>
+                <option value="Papaya (Papita)|🍈">🍈 Papaya</option>
+                <option value="Guava (Amrood)|🍐">🍐 Guava</option>
+                <option value="Pomegranate (Anar)|🍎">🍎 Pomegranate</option>
+                <option value="Grapes (Angoor)|🍇">🍇 Grapes</option>
+                <option value="Coconut (Nariyal)|🥥">🥥 Coconut</option>
+                <option value="Watermelon (Tarbooz)|🍉">🍉 Watermelon</option>
+                <option value="Lemon / Citrus|🍋">🍋 Lemon / Citrus</option>
+                <option value="Apple|🍏">🍏 Apple</option>
+                <option value="Other|🌿">🌿 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="treePlantedDate">📅 Date Planted</label>
+              <input type="date" id="treePlantedDate" required />
+            </div>
+            <div class="form-group">
+              <label for="treeZone">📍 Zone / Plot Location</label>
+              <input type="text" id="treeZone" placeholder="e.g. Zone A, Row 3, Plot 7" />
+            </div>
+            <div class="form-group">
+              <label for="treeNotes">📝 Notes (optional)</label>
+              <input type="text" id="treeNotes" placeholder="Variety, rootstock, or any details…" />
+            </div>
+            <button type="submit" class="btn-primary">
+              <span class="btn-icon">➕</span>
+              <span>Add Tree to Registry</span>
+              <span class="btn-shimmer"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Tree Grid / Registry -->
+        <div class="card" style="padding:1.8rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+            <h3 class="card-title" style="margin-bottom:0;"><span class="card-icon">🌳</span> Tree Registry</h3>
+            <span id="treeCount"
+              style="font-size:0.8rem;color:var(--text-muted);padding:0.3rem 0.7rem;background:var(--bg-input);border:1px solid var(--border);border-radius:100px;">0
+              trees</span>
+          </div>
+          <div id="treeGrid" class="tree-grid">
+            <div class="result-placeholder" id="treeEmptyState">
+              <div class="placeholder-icon">🌳</div>
+              <p>No trees registered yet.<br>Add your first tree using the form.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STATUS UPDATE MODAL ===== -->
+    <div class="modal-overlay" id="statusModal" style="display:none;"
+      onclick="if(event.target===this)closeStatusModal()">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="statusModalTitle">Update Tree Status</h3>
+          <button class="modal-close" onclick="closeStatusModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>🩺 Health Status</label>
+            <div class="health-picker" id="healthPicker">
+              <button type="button" class="health-pick-btn good" data-health="good" onclick="selectHealth('good')">🟢
+                Good</button>
+              <button type="button" class="health-pick-btn fair" data-health="fair" onclick="selectHealth('fair')">🟡
+                Fair</button>
+              <button type="button" class="health-pick-btn poor" data-health="poor" onclick="selectHealth('poor')">🟠
+                Poor</button>
+              <button type="button" class="health-pick-btn critical" data-health="critical"
+                onclick="selectHealth('critical')">🔴 Critical</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🌱 Growth Stage</label>
+            <select id="stageSelect">
+              <option value="establishment">Establishment</option>
+              <option value="vegetative">Vegetative Growth</option>
+              <option value="flowering">Flowering</option>
+              <option value="fruiting">Fruit Set / Fruiting</option>
+              <option value="harvest">Harvest-Ready</option>
+              <option value="dormant">Dormant</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📋 Care Action Logged</label>
+            <div class="action-chips" id="actionChips">
+              <button type="button" class="action-chip" data-action="🚿 Watered" onclick="selectAction(this)">🚿
+                Watered</button>
+              <button type="button" class="action-chip" data-action="🧪 Fertilized" onclick="selectAction(this)">🧪
+                Fertilized</button>
+              <button type="button" class="action-chip" data-action="✂️ Pruned" onclick="selectAction(this)">✂️
+                Pruned</button>
+              <button type="button" class="action-chip" data-action="🌿 Sprayed" onclick="selectAction(this)">🌿
+                Sprayed</button>
+              <button type="button" class="action-chip" data-action="🔍 Inspected" onclick="selectAction(this)">🔍
+                Inspected</button>
+              <button type="button" class="action-chip" data-action="⚠️ Issue Found" onclick="selectAction(this)">⚠️
+                Issue Found</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="actionNote">📝 Action Note (optional)</label>
+            <input type="text" id="actionNote" placeholder="e.g. Applied NPK 19:19:19, noticed yellowing…" />
+          </div>
+          <button class="btn-primary" onclick="saveTreeStatus()" style="margin-top:0.5rem;">
+            <span class="btn-icon">💾</span>
+            <span>Save Status Update</span>
+            <span class="btn-shimmer"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORT MODAL ===== -->
+    <div class="modal-overlay" id="reportModal" style="display:none;"
+      onclick="if(event.target===this)closeReportModal()">
+      <div class="modal-box modal-box-wide">
+        <div class="modal-header">
+          <h3 id="reportModalTitle">Tree Health Report</h3>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <button class="btn-ghost" onclick="window.print()" style="font-size:0.78rem;">🖨️ Print</button>
+            <button class="modal-close" onclick="closeReportModal()">✕</button>
+          </div>
+        </div>
+        <div class="modal-body" id="reportModalBody">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: DASHBOARD ======= -->
+    <div class="tab-content" id="tab-dashboard">
+      <div class="section-header">
+        <h2>📈 Farm Intelligence Dashboard</h2>
+        <p>Overview of your soil health, crop status, and irrigation history</p>
+      </div>
+
+      <div class="dashboard-grid">
+
+        <!-- Soil Health Card -->
+        <div class="card dash-card">
+          <h3 class="card-title"><span class="card-icon">🌍</span> Soil Health Score</h3>
+          <div class="health-gauge" id="healthGauge">
+            <div class="gauge-ring" id="gaugeRing">
+              <div class="gauge-val" id="gaugeVal">—</div>
+              <div class="gauge-label">Score</div>
+            </div>
+          </div>
+          <div class="health-bars" id="healthBars"></div>
+        </div>
+
+        <!-- NPK Chart -->
+        <div class="card dash-card">
+          <h3 class="card-title"><span class="card-icon">🧫</span> NPK Distribution</h3>
+          <div class="npk-chart" id="npkChart">
+            <div class="chart-placeholder">Run soil analysis first</div>
+          </div>
+        </div>
+
+        <!-- Water Usage Mini Chart -->
+        <div class="card dash-card wide-card">
+          <h3 class="card-title"><span class="card-icon">💧</span> Weekly Water Usage (Litres)</h3>
+          <div class="bar-chart-container" id="barChartContainer">
+            <div class="chart-placeholder">No water data yet</div>
+          </div>
+        </div>
+
+        <!-- Alerts Card -->
+        <div class="card dash-card">
+          <h3 class="card-title"><span class="card-icon">🔔</span> AI Alerts</h3>
+          <div class="alerts-list" id="alertsList">
+            <div class="alert-item info">
+              <span class="alert-icon">ℹ️</span>
+              <span>Run soil analysis to get personalized alerts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card dash-card">
+          <h3 class="card-title"><span class="card-icon">⚡</span> Quick Stats</h3>
+          <div class="quick-stats" id="quickStats">
+            <div class="qs-item">
+              <span class="qs-icon">🌿</span>
+              <div>
+                <div class="qs-val" id="qs-crop">—</div>
+                <div class="qs-lbl">Top Crop Pick</div>
+              </div>
+            </div>
+            <div class="qs-item">
+              <span class="qs-icon">💧</span>
+              <div>
+                <div class="qs-val" id="qs-water">—</div>
+                <div class="qs-lbl">Today's Water Need</div>
+              </div>
+            </div>
+            <div class="qs-item">
+              <span class="qs-icon">⚗️</span>
+              <div>
+                <div class="qs-val" id="qs-ph">—</div>
+                <div class="qs-lbl">Soil pH</div>
+              </div>
+            </div>
+            <div class="qs-item">
+              <span class="qs-icon">🌡️</span>
+              <div>
+                <div class="qs-val" id="qs-temp">—</div>
+                <div class="qs-lbl">Temperature</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>🌱 Smart<strong>AgriAI</strong> — AI-Powered Precision Agriculture &nbsp;|&nbsp; Built for smarter farming 🚜</p>
+  </footer>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader-box">
+      <div class="loader-spinner"></div>
+      <p class="loader-text" id="loaderText">AI is analyzing your soil…</p>
+    </div>
+  </div>
+
+  <!-- Google Translate Scripts -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        // Common Indian regional languages
+        includedLanguages: 'en,hi,ta,te,mr,bn,gu,kn,ml,pa,ur,or',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
